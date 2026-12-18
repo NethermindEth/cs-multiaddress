@@ -35,6 +35,7 @@ public class Multiaddress : IEquatable<Multiaddress>, IComparable, IComparable<M
         // Earlier versions wrote udp as 17, keep reading it
         _protocolsByCode.Add(17, _protocolsByName["udp"]);
         Setup<P2P>("p2p", 421, -1, false, address => address != null ? address is Multihash ? new P2P((Multihash)address) : new P2P((string)address) : new P2P());
+        _protocolsByName.Add("ipfs", _protocolsByName["p2p"]);
         Setup<WebSocket>("ws", 477, 0, false, _ => new WebSocket());
         Setup<WebSocketSecure>("wss", 478, 0, false, _ => new WebSocketSecure());
         Setup<DCCP>("dccp", 33, 16, false, port => port != null ? new DCCP((int)port) : new DCCP());

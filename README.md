@@ -46,7 +46,7 @@ var remoteEndPoint = socket.GetRemoteMultiaddress();
 * HTTPS
 * IPv4
 * IPv6
-* IPFS (deprecated - use P2P)
+* IPFS (legacy `/ipfs` input is normalized to `/p2p`)
 * Onion
 * P2P
 * SCTP

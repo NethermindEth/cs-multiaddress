@@ -207,7 +207,7 @@ public class MultiaddressTests
         Assert.Equal("", a.Protocols.OfType<UTP>().FirstOrDefault()?.ToString());
         Assert.Equal("5555", a.Protocols.OfType<TCP>().FirstOrDefault()?.ToString());
         Assert.Equal("1234", a.Protocols.OfType<UDP>().FirstOrDefault()?.ToString());
-        Assert.Equal("QmbHVEEepCi7rn7VL7Exxpd2Ci9NNB6ifvqwhsrbRMgQFP", a.Protocols.OfType<IPFS>().FirstOrDefault()?.ToString());
+        Assert.Equal("QmbHVEEepCi7rn7VL7Exxpd2Ci9NNB6ifvqwhsrbRMgQFP", a.Get<P2P>()?.ToString());
 
         a = Multiaddress.Decode("/ip4/0.0.0.0/unix/a/b/c/d");
         Assert.Equal("0.0.0.0", a.Protocols.OfType<IP4>().FirstOrDefault()?.ToString());
