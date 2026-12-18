@@ -173,6 +173,22 @@ public class EncodingCompatibilityTests
         Assert.Equal("/ip4/1.2.3.4", decoded.ToString());
     }
 
+    // Bytes from go-multiaddr v0.16.1.
+    [Theory]
+    [InlineData(LegacyPeerId, "a202a503221220d52ebb89d85b02a284948203a62ff28389c57c9f42beec4ec20db76a68911c0b")]
+    [InlineData(PeerId, "a202a503260024080112200102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f20")]
+    public void Decode_NormalizesIpfsToP2P(string peerId, string hex)
+    {
+        Multiaddress decoded = Multiaddress.Decode($"/p2p-circuit/ipfs/{peerId}");
+        string canonical = $"/p2p-circuit/p2p/{peerId}";
+        byte[] bytes = Convert.FromHexString(hex);
+
+        Assert.Equal(canonical, decoded.ToString());
+        Assert.Equal(bytes, decoded.ToBytes());
+        Assert.Equal(bytes, Multiaddress.Decode(canonical).ToBytes());
+        Assert.Equal(canonical, Multiaddress.Decode(bytes).ToString());
+    }
+
     [Fact]
     public void Decode_ReadsLegacyUdpCode()
     {
