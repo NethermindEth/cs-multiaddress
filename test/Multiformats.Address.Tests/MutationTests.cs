@@ -24,10 +24,27 @@ public class MutationTests
         Assert.Equal("/ip4/127.0.0.1/udp/1234", m);
     }
 
+    [Fact]
+    public void TestWebTransportRemoval()
+    {
+        var m = Multiaddress.Decode("/ip4/127.0.0.1/udp/1234/quic-v1/webtransport");
+        Assert.Equal(3, m.Remove<WebTransport>());
+        Assert.Equal("/ip4/127.0.0.1/udp/1234/quic-v1", m);
+    }
+
+    [Fact]
+    public void TestWebTransportReplacement()
+    {
+        var m = Multiaddress.Decode("/ip4/127.0.0.1/udp/1234/quic-v1/webtransport");
+        Assert.Equal("/ip4/127.0.0.1/udp/5678/quic-v1/webtransport", m.ReplaceOrAdd<UDP>(5678));
+        Assert.Equal("/ip4/127.0.0.1/udp/5678/quic-v1/webrtc-direct", m.Replace<WebTransport, WebrtcDirect>(null));
+    }
+
     [Theory]
     [InlineData("/ip4/127.0.0.1/udp/1234/quic-v1", "/quic-v1", "/ip4/127.0.0.1/udp/1234")]
     [InlineData("/ip4/127.0.0.1/udp/1234/webrtc", "/webrtc", "/ip4/127.0.0.1/udp/1234")]
     [InlineData("/ip4/127.0.0.1/udp/1234/webrtc-direct", "/webrtc-direct", "/ip4/127.0.0.1/udp/1234")]
+    [InlineData("/ip4/127.0.0.1/udp/1234/quic-v1/webtransport", "/webtransport", "/ip4/127.0.0.1/udp/1234/quic-v1")]
     public void TestValuelessProtocolDecapsulation(string address, string suffix, string expected)
     {
         Assert.Equal(expected, Multiaddress.Decode(address).Decapsulate(suffix));

@@ -47,6 +47,7 @@ public class Multiaddress : IEquatable<Multiaddress>, IComparable, IComparable<M
         Setup<WebrtcDirect>("webrtc-direct", 280, 0, false, _ => new WebrtcDirect());
         Setup<Webrtc>("webrtc", 281, 0, false, _ => new Webrtc());
         Setup<Certhash>("certhash", 466, -1, false, address => address != null ? new Certhash((string)address) : new Certhash());
+        Setup<WebTransport>("webtransport", 465, 0, false, _ => new WebTransport());
         Setup<HTTP>("http", 480, 0, false, _ => new HTTP());
         Setup<HTTPS>("https", 443, 0, false, _ => new HTTPS());
         Setup<UTP>("utp", 301, 0, false, _ => new UTP());

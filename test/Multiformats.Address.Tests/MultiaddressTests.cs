@@ -117,6 +117,21 @@ public class MultiaddressTests
     }
 
     [Fact]
+    public void TestWebTransportWithCerthash()
+    {
+        byte[] hash = [0x12, 0x20, .. Enumerable.Range(1, 32).Select(i => (byte)i)];
+        string certhash = Multibase.Encode(MultibaseEncoding.Base64Url, hash);
+        string addr = $"/quic-v1/webtransport/certhash/{certhash}";
+
+        Multiaddress decoded = Multiaddress.Decode(addr);
+        byte[] expected = [.. Hex.Decode("cd03d103d20322"), .. hash];
+
+        Assert.Equal(expected, decoded.ToBytes());
+        Assert.Equal(addr, Multiaddress.Decode(expected).ToString());
+        Assert.Contains(decoded.Protocols, p => p is WebTransport);
+    }
+
+    [Fact]
     public void TestEqual()
     {
         var m1 = Multiaddress.Decode("/ip4/127.0.0.1/udp/1234");

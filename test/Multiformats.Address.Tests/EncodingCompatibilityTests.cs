@@ -4,7 +4,6 @@ using System.Linq;
 using System.Net;
 using BinaryEncoding;
 using Multiformats.Address.Protocols;
-using Multiformats.Base;
 using Multiformats.Hash;
 using Xunit;
 
@@ -15,10 +14,10 @@ public class EncodingCompatibilityTests
     private const string PeerId = "12D3KooW9tJMax94Lrqw7Y5Qw36viGQAS2gTEPQ5Wg1vTk7xPfQs";
     private const string LegacyPeerId = "QmcgpsyWgH8Y8ajJz1Cu72KnS5uo2Aa2LpzU7kinSupNKC";
     private const string Certhash1 = "uEiABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4fIA";
+    private const string Certhash2 = "uEiAhIiMkJSYnKCkqKywtLi8wMTIzNDU2Nzg5Ojs8PT4_QA";
 
     public static IEnumerable<object[]> Vectors()
     {
-        string certhash = Multibase.Encode(MultibaseEncoding.Base64Url, Enumerable.Range(1, 34).Select(i => (byte)i).ToArray());
         string[] vectors =
         {
             "/ip4/1.2.3.4",
@@ -65,7 +64,8 @@ public class EncodingCompatibilityTests
             "/http/dns/www.google.com",
             "/https/dns/www.google.com",
             "/ip4/127.0.0.1/udp/1234/webrtc",
-            $"/ip4/127.0.0.1/udp/1234/webrtc-direct/certhash/{certhash}",
+            $"/ip4/127.0.0.1/udp/1234/webrtc-direct/certhash/{Certhash1}",
+            $"/ip4/127.0.0.1/udp/1234/quic-v1/webtransport/certhash/{Certhash1}/certhash/{Certhash2}",
         };
 
         return vectors.Select(v => new object[] { v });
@@ -118,6 +118,13 @@ public class EncodingCompatibilityTests
     [InlineData($"/ip6/2001:db8::1/udp/4001/quic-v1/p2p/{PeerId}", "2920010db800000000000000000000000191020fa1cd03a503260024080112200102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f20")]
     [InlineData("/ip4/127.0.0.1/udp/1234/webrtc", "047f000001910204d29902")]
     [InlineData($"/ip4/127.0.0.1/udp/1234/webrtc-direct/certhash/{Certhash1}", "047f000001910204d29802d2032212200102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f20")]
+    [InlineData("/quic-v1/webtransport", "cd03d103")]
+    [InlineData($"/quic-v1/webtransport/certhash/{Certhash1}", "cd03d103d2032212200102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f20")]
+    [InlineData($"/quic-v1/webtransport/certhash/{Certhash1}/certhash/{Certhash2}", "cd03d103d2032212200102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f20d2032212202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f40")]
+    [InlineData($"/quic-v1/webtransport/certhash/{Certhash1}/certhash/{Certhash2}/p2p/{PeerId}", "cd03d103d2032212200102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f20d2032212202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f40a503260024080112200102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f20")]
+    [InlineData("/ip4/127.0.0.1/udp/1234/quic-v1/webtransport", "047f000001910204d2cd03d103")]
+    [InlineData($"/ip4/127.0.0.1/udp/1234/quic-v1/webtransport/certhash/{Certhash1}/certhash/{Certhash2}", "047f000001910204d2cd03d103d2032212200102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f20d2032212202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f40")]
+    [InlineData($"/ip4/127.0.0.1/udp/1234/quic-v1/webtransport/certhash/{Certhash1}/certhash/{Certhash2}/p2p/{PeerId}", "047f000001910204d2cd03d103d2032212200102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f20d2032212202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f40a503260024080112200102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f20")]
     public void Encoding_MatchesGoMultiaddr(string address, string hex)
     {
         byte[] bytes = Convert.FromHexString(hex);
